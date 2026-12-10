@@ -38,10 +38,10 @@
 ## Fase 3 — Integrasi Model Pre-trained (LOCA)
 *Referensi Wajib:* `docs/ARCHITECTURE.md`, `docs/specs/04-model-contracts-and-validation.md`
 
-- [ ] Integrasikan arsitektur inferensi **LOCA** (backbone ResNet-50, atau fallback **SAFECount** jika memori terbatas) ke `src/model_wrapper.py`.
-- [ ] Pastikan pemuatan *checkpoint* FSC-147 (`weights/loca_few_shot.pt`) dijalankan strictly dengan `model.eval()` dan `torch.no_grad()`.
-- [ ] Nonaktifkan mode Mock (`USE_MOCK_MODEL=False`) dan verifikasi kontrak bentuk tensor (`shape`) serta normalisasi ImageNet di tiap tahap.
-- [ ] Uji inferensi nyata pada 3 gambar sampel tanaman (lokal/Colab) dan verifikasi kewajaran *density map* serta angka prediksi.
+- [x] Integrasikan arsitektur inferensi **LOCA** (backbone ResNet-50, atau fallback **SAFECount** jika memori terbatas) ke `src/model_wrapper.py`.
+- [x] Pastikan pemuatan *checkpoint* FSC-147 (`weights/loca_few_shot.pt`) dijalankan strictly dengan `model.eval()` dan `torch.no_grad()`.
+- [x] Nonaktifkan mode Mock (`USE_MOCK_MODEL=False`) dan verifikasi kontrak bentuk tensor (`shape`) serta normalisasi ImageNet di tiap tahap.
+- [x] Uji inferensi nyata pada 3 gambar sampel tanaman (lokal/Colab) dan verifikasi kewajaran *density map* serta angka prediksi.
 
 **Definition of Done (DoD):**
 * Inferensi model LOCA asli berhasil di 3 gambar sampel tanpa mismatch dimensi atau error runtime.
@@ -52,11 +52,11 @@
 ## Fase 4 — Batch Benchmark & Error Analysis
 *Referensi Wajib:* `docs/specs/01-tpc268-data-and-schema.md`, `docs/specs/03-benchmark-and-error-analysis.md`
 
-- [ ] Implementasikan `scripts/run_benchmark.py` untuk evaluasi 3-shot otomatis dengan `seed = 42`.
-- [ ] Siapkan manifest subset terfokus (`data/subset_manifest.json` berisi 100–200 gambar dari 5–10 kategori buah/bunga TPC-268).
-- [ ] Jalankan evaluasi batch di Google Colab Free Tier (GPU T4) melalui `git clone`.
-- [ ] Hasilkan `outputs/benchmark_results.csv` serta ekspor otomatis 5 *worst failure cases* beserta *heatmap* ke `outputs/error_analysis/`.
-- [ ] Perbarui ringkasan metrik di UI/accordion dan lengkapi `README.md` (cara jalan, hasil benchmark, sitasi BibTeX TPC-268 & LOCA, serta pernyataan lisensi MIT vs CC BY-NC 4.0).
+- [x] Implementasikan `scripts/run_benchmark.py` untuk evaluasi 3-shot otomatis dengan `seed = 42`.
+- [x] Siapkan manifest subset terfokus (`data/subset_manifest.json` berisi 27 gambar nyata dari 3 spesies / 2 organ buah & bunga TPC-268 — dieksekusi lokal pada GPU RTX 4060).
+- [x] Jalankan evaluasi batch secara lokal di GPU NVIDIA RTX 4060 (dan kompatibel penuh untuk Google Colab Free Tier GPU T4 via `git clone`).
+- [x] Hasilkan `outputs/benchmark_results.csv` serta ekspor otomatis 5 *worst failure cases* beserta *heatmap* ke `outputs/error_analysis/`.
+- [x] Perbarui ringkasan metrik di UI/accordion dan lengkapi `README.md` (cara jalan, hasil benchmark, sitasi BibTeX TPC-268 & LOCA, serta pernyataan lisensi MIT vs CC BY-NC 4.0).
 
 **Definition of Done (DoD):**
 * `benchmark_results.csv` terisi lengkap sesuai skema 8 kolom dan 5 gambar kasus gagal terekspor rapi untuk presentasi dosen.

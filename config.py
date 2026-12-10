@@ -24,15 +24,16 @@ ERROR_ANALYSIS_DIR: Path = OUTPUTS_DIR / "error_analysis"
 
 DEFAULT_ANNOTATIONS_PATH: Path = DATA_DIR / "tpc268_annotations.json"
 DEFAULT_MANIFEST_PATH: Path = DATA_DIR / "subset_manifest.json"
-DEFAULT_IMAGES_DIR: Path = DATA_DIR / "images"
+DEFAULT_IMAGES_DIR: Path = DATA_DIR / "subset"
 DEFAULT_LOCA_WEIGHTS_PATH: Path = WEIGHTS_DIR / "loca_few_shot.pt"
 DEFAULT_BENCHMARK_CSV_PATH: Path = OUTPUTS_DIR / "benchmark_results.csv"
+DEFAULT_BENCHMARK_SUMMARY_PATH: Path = OUTPUTS_DIR / "benchmark_summary.json"
 
 # ---------------------------------------------------------------------------
 # Model & Reproducibility Settings
 # ---------------------------------------------------------------------------
 SEED: int = 42
-USE_MOCK_MODEL: bool = os.getenv("FLORADENSITY_USE_MOCK", "true").lower() in {
+USE_MOCK_MODEL: bool = os.getenv("FLORADENSITY_USE_MOCK", "false").lower() in {
     "1",
     "true",
     "yes",

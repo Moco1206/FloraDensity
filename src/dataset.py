@@ -144,6 +144,22 @@ def load_subset_manifest(manifest_path: str | Path) -> list[str]:
     )
 
 
+def parse_species_organ_from_filename(filename: str) -> tuple[str, str]:
+    """Infer `(species, organ)` from TPC-268 filename convention `<Genus>_<species>_<organ>_<id>.jpg`.
+
+    Returns `("unknown", "unknown")` if the filename does not follow the convention.
+    """
+    stem = Path(filename).stem
+    parts = [p for p in stem.split("_") if p]
+    if len(parts) >= 4 and parts[-1].isdigit():
+        organ = parts[-2].lower()
+        species = " ".join(parts[:-2])
+        return species, organ
+    if len(parts) == 3 and parts[-1].isdigit():
+        return parts[0], parts[1].lower()
+    return "unknown", "unknown"
+
+
 class TPC268Dataset:
     """Subset-first adapter for TPC-268 annotations and images."""
 
@@ -187,11 +203,15 @@ class TPC268Dataset:
             bboxes = [polygon_to_bbox(poly) for poly in raw_boxes]
             points = [[float(p[0]), float(p[1])] for p in entry.get("points", [])]
 
+            inferred_species, inferred_organ = parse_species_organ_from_filename(img_id)
+            species = str(entry.get("species") or inferred_species)
+            organ = str(entry.get("organ") or inferred_organ)
+
             self.samples.append(
                 TPC268Sample(
                     image_id=img_id,
-                    species=str(entry.get("species", "unknown")),
-                    organ=str(entry.get("organ", "unknown")),
+                    species=species,
+                    organ=organ,
                     points=points,
                     exemplar_bboxes=bboxes,
                 )
