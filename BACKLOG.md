@@ -23,10 +23,10 @@
 ## Fase 2 — UI & Mock End-to-End
 *Referensi Wajib:* `docs/DESIGN_SYSTEM.md`, `docs/specs/02-interactive-plant-counter.md`, `docs/specs/04-model-contracts-and-validation.md`
 
-- [ ] Implementasikan `src/model_wrapper.py` dengan mode `USE_MOCK_MODEL=True` (*synthetic Gaussian density map* deterministik sesuai kontrak tensor).
-- [ ] Implementasikan `src/visualize.py` (generator *overlay heatmap* `JET`/`TURBO`, *colorbar*, dan gambar kotak *exemplar*).
-- [ ] Implementasikan `app.py` (antarmuka Gradio 2 kolom: kanvas input, *Preset Examples*, slider transparansi, tombol `#16A34A`, KPI Card, hasil overlay, & accordion ringkasan benchmark).
-- [ ] Terapkan validasi input aman di UI (peringatan jelas tanpa *crash* jika kotak *exemplar* kosong).
+- [x] Implementasikan `src/model_wrapper.py` dengan mode `USE_MOCK_MODEL=True` (*synthetic Gaussian density map* deterministik sesuai kontrak tensor).
+- [x] Implementasikan `src/visualize.py` (generator *overlay heatmap* `JET`/`TURBO`, *colorbar*, dan gambar kotak *exemplar*).
+- [x] Implementasikan `app.py` (antarmuka Gradio 2 kolom: kanvas input, *Preset Examples*, slider transparansi, tombol `#16A34A`, KPI Card, hasil overlay, & accordion ringkasan benchmark).
+- [x] Terapkan validasi input aman di UI (peringatan jelas tanpa *crash* jika kotak *exemplar* kosong).
 
 **Definition of Done (DoD):**
 * Aplikasi Gradio berjalan mulus di lokal (`python app.py`).
