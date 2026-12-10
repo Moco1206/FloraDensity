@@ -54,13 +54,14 @@ Dievaluasi secara lokal pada **NVIDIA GeForce RTX 4060 Laptop GPU** (`SEED = 42`
 
 ## Sitasi Resmi (BibTeX)
 
-Jika proyek atau metodologi ini dirujuk dalam laporan akademis, wajib mencantumkan sitasi untuk dataset **TPC-268** dan model **LOCA**:
+Jika proyek atau metodologi ini dirujuk dalam laporan akademis, wajib mencantumkan sitasi untuk dataset **TPC-268** (**CVPR 2026 Oral**, `arXiv:2603.21229`) dan model **LOCA**:
 
 ```bibtex
 @inproceedings{xu2026tpc268,
   title     = {Plant Taxonomy Meets Plant Counting: A Fine-Grained, Taxonomic Dataset for Counting Hundreds of Plant Species},
   author    = {Xu, Jinyu and Hu, Tianqi and Hu, Xiaonan and Zhou, Letian and Cao, Songliang and Zhang, Meng and Lu, Hao},
-  booktitle = {Proceedings of the IEEE/CVF Conference on Computer Vision and Pattern Recognition (CVPR)},
+  booktitle = {Proceedings of the IEEE/CVF Conference on Computer Vision and Pattern Recognition (CVPR) Oral},
+  note      = {arXiv:2603.21229},
   year      = {2026}
 }
 
@@ -77,4 +78,4 @@ Jika proyek atau metodologi ini dirujuk dalam laporan akademis, wajib mencantumk
 
 ## Lisensi & Atribusi
 * **Kode Repositori FloraDensity:** Berlisensi **MIT License** (lihat [LICENSE](LICENSE)). Implementasi arsitektur inferensi pada `src/loca_arch.py` mengadaptasi arsitektur resmi dari [djukicn/loca](https://github.com/djukicn/loca).
-* **Dataset TPC-268:** Berlisensi **CC BY-NC 4.0** (hanya untuk penggunaan riset/akademis non-komersial; aset dataset dan bobot `.pt` dikecualikan dari repositori melalui `.gitignore`).
+* **Dataset TPC-268:** Berlisensi **CC BY-NC-SA 4.0** (Jinyu Xu, Tianqi Hu, Xiaonan Hu, Letian Zhou, Songliang Cao, Meng Zhang, Hao Lu — *CVPR 2026 Oral*, `arXiv:2603.21229`; hanya untuk penggunaan riset/akademis non-komersial; aset dataset dan bobot `.pt` dikecualikan dari repositori melalui `.gitignore`).

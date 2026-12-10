@@ -322,6 +322,10 @@ def build_demo() -> gr.Blocks:
 
                 with gr.Accordion("Ringkasan Benchmark Subset TPC-268 (MAE, RMSE, R²)", open=False):
                     gr.Dataframe(value=benchmark_df, interactive=False)
+                    gr.Markdown(
+                        "_Referensi: **TPC-268** — Xu et al., CVPR 2026 Oral (`arXiv:2603.21229`, Dataset: **CC BY-NC-SA 4.0**) "
+                        "& **LOCA** — Đukić et al., ICCV 2023 (Code: **MIT License**)._"
+                    )
 
         # ---------------------------------------------------------------------
         # Event Handlers

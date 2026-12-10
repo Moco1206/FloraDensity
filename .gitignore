@@ -228,6 +228,7 @@ TPC-268/
 checkpoints/
 weights/
 outputs/
+video_showcase/
 *.pth
 *.pt
 *.ckpt
@@ -238,3 +239,5 @@ outputs/
 MASTER_BLUEPRINT.md
 3-TIER_CONTEXT.md
 AGENTS.md
+
+video_showcase/

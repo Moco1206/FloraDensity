@@ -56,7 +56,7 @@
 - [x] Siapkan manifest subset terfokus (`data/subset_manifest.json` berisi 100 gambar nyata dari 17 spesies / 4 organ: `fruit`, `flower`, `seed`, `stoma` TPC-268 — dieksekusi lokal pada GPU RTX 4060).
 - [x] Jalankan evaluasi batch secara lokal di GPU NVIDIA RTX 4060 (dan kompatibel penuh untuk Google Colab Free Tier GPU T4 via `git clone`).
 - [x] Hasilkan `outputs/benchmark_results.csv` serta ekspor otomatis 5 *worst failure cases* beserta *heatmap* ke `outputs/error_analysis/`.
-- [x] Perbarui ringkasan metrik di UI/accordion dan lengkapi `README.md` (cara jalan, hasil benchmark, sitasi BibTeX TPC-268 & LOCA, serta pernyataan lisensi MIT vs CC BY-NC 4.0).
+- [x] Perbarui ringkasan metrik di UI/accordion dan lengkapi `README.md` (cara jalan, hasil benchmark, sitasi BibTeX TPC-268 & LOCA, serta pernyataan lisensi MIT vs CC BY-NC-SA 4.0).
 
 **Definition of Done (DoD):**
 * `benchmark_results.csv` terisi lengkap sesuai skema 8 kolom dan 5 gambar kasus gagal terekspor rapi untuk presentasi dosen.
