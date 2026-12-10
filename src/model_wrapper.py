@@ -3,8 +3,10 @@
 Implements:
 - Explicit OpenCV/NumPy <-> PyTorch tensor contracts & ImageNet normalization
   (`docs/specs/04-model-contracts-and-validation.md`).
+- Pre-trained LOCA inference (`USE_MOCK_MODEL = False`) strictly under
+  `model.eval()` and `torch.no_grad()` with `strict=True` weight verification.
 - Deterministic `USE_MOCK_MODEL = True` synthetic Gaussian density generator
-  for Phase 2 end-to-end UI testing without loading ResNet-50 / LOCA weights.
+  for quick dry-runs without loading weights.
 - Input bounding-box validation and edge-case handling.
 """
 
@@ -21,6 +23,10 @@ import torch
 
 import config
 from src.dataset import resize_image_and_bboxes
+from src.loca_arch import LOCA, build_loca_few_shot
+
+# Process-level cache so Gradio UI does not reload 148 MB weights on every click
+_LOCA_MODEL_CACHE: dict[tuple[str, str], LOCA] = {}
 
 
 @dataclass(frozen=True)
@@ -31,7 +37,7 @@ class InferenceResult:
     pred_count: float  # exact integral sum(density_map)
     inference_seconds: float
     device: str
-    mode: str  # "mock" or "loca"
+    mode: str  # "loca" or "mock"
     used_bboxes: list[list[float]]  # cleaned boxes in original image coordinates
     warnings: list[str]
 
@@ -117,6 +123,51 @@ def preprocess_image_and_boxes(
     return image_tensor, boxes_tensor, scaled_bboxes
 
 
+def load_pretrained_loca(
+    weights_path: str | Path = config.DEFAULT_LOCA_WEIGHTS_PATH,
+    device: str | None = None,
+    strict: bool = True,
+) -> LOCA:
+    """Load pre-trained FSC-147 LOCA weights in strict inference mode (`eval()`)."""
+    path = Path(weights_path).resolve()
+    target_device = device or config.get_device()
+    cache_key = (str(path), target_device)
+
+    if cache_key in _LOCA_MODEL_CACHE:
+        return _LOCA_MODEL_CACHE[cache_key]
+
+    if not path.exists():
+        raise FileNotFoundError(
+            f"File bobot pre-trained tidak ditemukan di '{path}'. "
+            "Jalankan `python scripts/download_subset.py` atau aktifkan Mode Demo (Mock Model)."
+        )
+
+    checkpoint = torch.load(str(path), map_location="cpu", weights_only=False)
+    if isinstance(checkpoint, dict) and "model" in checkpoint:
+        raw_state = checkpoint["model"]
+    elif isinstance(checkpoint, dict) and "state_dict" in checkpoint:
+        raw_state = checkpoint["state_dict"]
+    elif isinstance(checkpoint, dict):
+        raw_state = checkpoint
+    else:
+        raise RuntimeError(f"Format checkpoint tidak dikenali di '{path}': {type(checkpoint).__name__}")
+
+    # Strip optional DataParallel / DistributedDataParallel `module.` prefix
+    cleaned_state = {
+        (k[7:] if k.startswith("module.") else k): v for k, v in raw_state.items()
+    }
+
+    model = build_loca_few_shot()
+    model.load_state_dict(cleaned_state, strict=strict)
+    model.to(target_device)
+    model.eval()
+    for param in model.parameters():
+        param.requires_grad_(False)
+
+    _LOCA_MODEL_CACHE[cache_key] = model
+    return model
+
+
 def _generate_mock_density_map(
     image_rgb: np.ndarray,
     scaled_bboxes: Sequence[Sequence[float]],
@@ -124,17 +175,11 @@ def _generate_mock_density_map(
     reduction: int = 8,
     seed: int = config.SEED,
 ) -> np.ndarray:
-    """Generate a deterministic synthetic Gaussian density map `(H', W')`.
-
-    Places unit-mass 2D Gaussians at the exemplar centers and deterministic
-    scattered object locations across the feature grid so the integral
-    `sum(density_map)` yields a realistic positive count for UI/pipeline testing.
-    """
+    """Generate a deterministic synthetic Gaussian density map `(H', W')` for Mock Mode."""
     target_w, target_h = target_size
     out_w = max(1, target_w // reduction)
     out_h = max(1, target_h // reduction)
 
-    # Derive a deterministic seed from global SEED + image dimensions + box coordinates
     sig_str = f"{seed}:{image_rgb.shape}:{np.round(scaled_bboxes, 1).tolist()}"
     digest = int(hashlib.sha256(sig_str.encode("utf-8")).hexdigest()[:8], 16)
     rng = np.random.default_rng(digest)
@@ -148,7 +193,6 @@ def _generate_mock_density_map(
         if total > 0.0:
             density[:] += (g / total) * mass
 
-    # Estimate typical exemplar radius in feature-map coordinates
     radii: list[float] = []
     for box in scaled_bboxes:
         x1, y1, x2, y2 = box
@@ -159,8 +203,6 @@ def _generate_mock_density_map(
         _add_gaussian(cx, cy, sigma=min(radius, 4.0), mass=1.0)
 
     avg_sigma = float(np.clip(np.mean(radii) if radii else 2.0, 1.4, 3.5))
-
-    # Add deterministic synthetic instances scaled inversely with exemplar size
     n_extra = int(rng.integers(12, 32))
     margin_x = max(2.0, out_w * 0.08)
     margin_y = max(2.0, out_h * 0.08)
@@ -174,7 +216,7 @@ def _generate_mock_density_map(
 
 
 class DensityCounterModel:
-    """Unified few-shot plant counting wrapper supporting Mock Mode and LOCA (Phase 3)."""
+    """Unified few-shot plant counting wrapper supporting pre-trained LOCA and Mock Mode."""
 
     def __init__(
         self,
@@ -187,6 +229,15 @@ class DensityCounterModel:
         self.weights_path = Path(weights_path)
         self.device = device or config.get_device()
         self.debug = debug
+        self._model: LOCA | None = None
+
+        if not self.use_mock:
+            # Eagerly load and strictly validate weights; never silently fall back to mock
+            self._model = load_pretrained_loca(
+                weights_path=self.weights_path,
+                device=self.device,
+                strict=True,
+            )
 
     def predict(
         self,
@@ -198,7 +249,6 @@ class DensityCounterModel:
         Raises:
             ValueError: If no valid exemplar boxes remain after validation.
             FileNotFoundError: If `use_mock=False` and checkpoint file is missing.
-            NotImplementedError: If `use_mock=False` prior to Phase 3 LOCA integration.
         """
         img_h, img_w = image_rgb.shape[:2]
         cleaned_boxes, warnings = validate_and_clean_bboxes(
@@ -211,9 +261,10 @@ class DensityCounterModel:
                 "Tidak ada kotak exemplar yang valid. Silakan gambar 1 hingga 3 kotak contoh pada objek target."
             )
 
+        if self.device.startswith("cuda") and torch.cuda.is_available():
+            torch.cuda.synchronize()
         start_t = time.perf_counter()
 
-        # Always run the real tensor contract preprocessing so shapes & scaling are verified
         image_tensor, boxes_tensor, scaled_bboxes = preprocess_image_and_boxes(
             image_rgb=image_rgb,
             bboxes=cleaned_boxes,
@@ -230,25 +281,39 @@ class DensityCounterModel:
             )
             mode = "mock"
         else:
-            if not self.weights_path.exists():
-                raise FileNotFoundError(
-                    f"File bobot pre-trained tidak ditemukan di '{self.weights_path}'. "
-                    "Jalankan `scripts/download_subset.py` atau aktifkan Mode Demo (Mock Model)."
+            if self._model is None:
+                self._model = load_pretrained_loca(
+                    weights_path=self.weights_path,
+                    device=self.device,
+                    strict=True,
                 )
-            raise NotImplementedError(
-                "Integrasi arsitektur LOCA dijadwalkan pada Fase 3. "
-                "Aktifkan Mode Demo (Mock Model) untuk pengujian antarmuka Fase 2."
-            )
+            self._model.eval()
+            with torch.no_grad():
+                pred_tensor, _ = self._model(image_tensor, boxes_tensor)
+                if self.debug:
+                    print(
+                        f"[Tensor Debug] LOCA raw output={tuple(pred_tensor.shape)}, "
+                        f"min={pred_tensor.min().item():.6f}, max={pred_tensor.max().item():.6f}, "
+                        f"raw_sum={pred_tensor.sum().item():.4f}"
+                    )
+                # Enforce Spec 04 non-negative density map contract (>= 0)
+                density_map = (
+                    pred_tensor.clamp(min=0.0).squeeze(0).squeeze(0).detach().cpu().numpy().astype(np.float32)
+                )
+            mode = "loca"
 
-        if self.debug:
-            print(
-                f"[Tensor Debug] density_map={density_map.shape}, dtype={density_map.dtype}, "
-                f"image_tensor.device={image_tensor.device}, boxes_tensor={tuple(boxes_tensor.shape)}"
-            )
+        if self.device.startswith("cuda") and torch.cuda.is_available():
+            torch.cuda.synchronize()
+        elapsed_s = time.perf_counter() - start_t
 
         # SSOT Integral (Spec 02): compute total count BEFORE any visualization resize
         pred_count = float(np.sum(density_map))
-        elapsed_s = time.perf_counter() - start_t
+
+        if self.debug:
+            print(
+                f"[Tensor Debug] final density_map={density_map.shape}, dtype={density_map.dtype}, "
+                f"pred_count={pred_count:.4f}, mode={mode}, time={elapsed_s * 1000:.2f}ms"
+            )
 
         return InferenceResult(
             density_map=density_map,

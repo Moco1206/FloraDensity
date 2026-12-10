@@ -131,7 +131,21 @@ def _load_preset_examples() -> list[dict[str, Any]]:
 
 
 def _load_benchmark_table() -> pd.DataFrame:
-    """Load real benchmark metrics from `outputs/benchmark_results.csv` if available."""
+    """Load real benchmark metrics from `outputs/benchmark_summary.json` or `outputs/benchmark_results.csv`."""
+    summary_path = config.DEFAULT_BENCHMARK_SUMMARY_PATH
+    if summary_path.exists():
+        try:
+            with summary_path.open("r", encoding="utf-8") as fh:
+                summary = json.load(fh)
+            rows = [{"organ": "ALL (Global)", **summary["global"]}]
+            rows.extend(summary.get("per_organ", []))
+            out = pd.DataFrame(rows, columns=["organ", "n_samples", "mae", "rmse", "r2"])
+            for col in ("mae", "rmse", "r2"):
+                out[col] = pd.to_numeric(out[col], errors="coerce").round(4)
+            return out
+        except Exception:
+            pass
+
     csv_path = config.DEFAULT_BENCHMARK_CSV_PATH
     if csv_path.exists():
         try:
@@ -148,7 +162,7 @@ def _load_benchmark_table() -> pd.DataFrame:
     return pd.DataFrame(
         [
             {
-                "organ": "Belum dijalankan (Target Fase 4 — Subset TPC-268)",
+                "organ": "Belum dijalankan — jalankan `python scripts/run_benchmark.py`",
                 "n_samples": 0,
                 "mae": "-",
                 "rmse": "-",
@@ -291,7 +305,7 @@ def build_demo() -> gr.Blocks:
 
                 use_mock_toggle = gr.Checkbox(
                     value=config.USE_MOCK_MODEL,
-                    label="Mode Demo / Mock Model (Nonaktifkan setelah Fase 3 LOCA siap)",
+                    label="Mode Demo / Mock Model (Default nonaktif — menggunakan model LOCA asli)",
                 )
 
                 btn_count = gr.Button("Hitung Objek", elem_id="btn-count", variant="primary", size="lg")
