@@ -221,3 +221,19 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# Dataset & model weights (jangan di-push ke GitHub)
+data/
+TPC-268/
+checkpoints/
+weights/
+*.pth
+*.pt
+*.ckpt
+*.zip
+*.tar.gz
+
+# Dokumen mentah & instruksi internal AI agent (hanya untuk lokal)
+MASTER_BLUEPRINT.md
+3-TIER_CONTEXT.md
+AGENTS.md
