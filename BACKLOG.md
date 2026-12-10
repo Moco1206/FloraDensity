@@ -7,11 +7,11 @@
 ## Fase 1 — Scaffolding & Data Pipeline
 *Referensi Wajib:* `docs/ARCHITECTURE.md`, `docs/specs/01-tpc268-data-and-schema.md`, `docs/specs/03-benchmark-and-error-analysis.md`
 
-- [ ] Buat struktur direktori proyek (`src/`, `scripts/`, `data/`, `weights/`, `outputs/`) dan pastikan `.gitignore` mengecualikan aset dataset/bobot/output.
-- [ ] Buat `requirements.txt` dengan versi pustaka utama yang terkunci.
-- [ ] Buat `config.py` (konfigurasi path, deteksi `device`, `SEED = 42`, dan flag `USE_MOCK_MODEL`).
-- [ ] Implementasikan `src/__init__.py` dan `src/dataset.py` (adapter JSON TPC-268, konversi poligon 4 titik ke `[x_min, y_min, x_max, y_max]`, dan fungsi penskalaan koordinat saat *resize*).
-- [ ] Implementasikan `src/metrics.py` (kalkulasi $\text{MAE}$, $\text{RMSE}$, $R^2$ global & agregasi per organ).
+- [x] Buat struktur direktori proyek (`src/`, `scripts/`, `data/`, `weights/`, `outputs/`) dan pastikan `.gitignore` mengecualikan aset dataset/bobot/output.
+- [x] Buat `requirements.txt` dengan versi pustaka utama yang terkunci.
+- [x] Buat `config.py` (konfigurasi path, deteksi `device`, `SEED = 42`, dan flag `USE_MOCK_MODEL`).
+- [x] Implementasikan `src/__init__.py` dan `src/dataset.py` (adapter JSON TPC-268, konversi poligon 4 titik ke `[x_min, y_min, x_max, y_max]`, dan fungsi penskalaan koordinat saat *resize*).
+- [x] Implementasikan `src/metrics.py` (kalkulasi $\text{MAE}$, $\text{RMSE}$, $R^2$ global & agregasi per organ).
 
 **Definition of Done (DoD):**
 * Verifikasi pada minimal 1 gambar sampel membuktikan bahwa kotak *exemplar* tetap menempel akurat pada objek setelah citra di-*resize*.
