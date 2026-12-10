@@ -22,7 +22,7 @@ py -3.12 -m venv .venv
 .\.venv\Scripts\python.exe -m pip install -q torch torchvision --index-url https://download.pytorch.org/whl/cu126
 .\.venv\Scripts\python.exe -m pip install -q -r requirements.txt
 
-# 3. Unduh anotasi, streaming mini-subset TPC-268 (27 gambar), dan bobot LOCA
+# 3. Unduh anotasi, streaming subset TPC-268 (100 gambar), dan bobot LOCA
 .\.venv\Scripts\python.exe scripts\download_subset.py
 
 # 4. Jalankan benchmark 3-shot & ekspor 5 worst failure cases
@@ -38,15 +38,17 @@ py -3.12 -m venv .venv
 
 ## Ringkasan Hasil Benchmark (Subset TPC-268, 3-Shot LOCA Pre-trained FSC-147)
 
-Dievaluasi secara lokal pada **NVIDIA GeForce RTX 4060 Laptop GPU** (`SEED = 42`, rata-rata latensi **70.44 ms/gambar**, 27 gambar nyata dari 3 spesies & 2 kategori organ):
+Dievaluasi secara lokal pada **NVIDIA GeForce RTX 4060 Laptop GPU** (`SEED = 42`, rata-rata latensi **79.80 ms/gambar**, **100 gambar nyata** dari **17 spesies** & **4 kategori organ**):
 
 | Scope / Organ | Jumlah Sampel ($N$) | MAE | RMSE | $R^2$ |
 | :--- | :---: | :---: | :---: | :---: |
-| **ALL (Global)** | **27** | **9.8677** | **11.2415** | **0.4904** |
-| `fruit` (*Abelmoschus esculentus*, *Abutilon indicum*) | 18 | 8.6792 | 9.8349 | 0.2491 |
-| `flower` (*Acacia aspera*) | 9 | 12.2446 | 13.6259 | -9.1889 |
+| **ALL (Global)** | **100** | **14.3743** | **27.2261** | **0.0497** |
+| `seed` (*Adenanthera pavonina*) | 5 | 0.9297 | 0.9797 | 0.9994 |
+| `fruit` (4 spesies: *Abelmoschus*, *Abutilon*, *Acacia tortilis*, *Actinidia deliciosa*) | 24 | 5.7173 | 7.5328 | 0.6794 |
+| `flower` (11 spesies) | 65 | 18.2072 | 32.8832 | -0.2497 |
+| `stoma` (*Acer rubrum* — citra mikroskopi) | 6 | 18.6830 | 20.3095 | -264.1624 |
 
-> **Catatan Error Analysis:** Pada organ `flower` (*Acacia aspera*), variansi *ground truth* relatif sempit (7–20 bunga per gambar) sementara bobot *pre-trained* FSC-147 cenderung melakukan *over-counting* pada gugusan bunga kecil bertekstur rapat, sehingga menghasilkan $R^2$ negatif pada subset organ tersebut. Visualisasi 5 kasus error terbesar terekspor otomatis di `outputs/error_analysis/`.
+> **Catatan Error Analysis:** Evaluasi multi-organ ini memperlihatkan secara langsung fenomena *taxonomic & scale domain shift* dari bobot *pre-trained* FSC-147: LOCA bekerja sangat akurat pada organ berbatas tegas & seragam seperti **`seed`** (MAE **0.93**, $R^2 = \mathbf{0.9994}$, bahkan pada 112 biji terprediksi 111.01) dan **`fruit`** (MAE **5.72**, $R^2 = \mathbf{0.6794}$), tetapi mengalami *over-counting* ekstrem pada gugusan **`flower`** kecil yang saling tumpang tindih serta citra mikroskopi **`stoma`** (*Acer rubrum*). Visualisasi 5 kasus error terbesar terekspor otomatis di `outputs/error_analysis/`.
 
 ---
 

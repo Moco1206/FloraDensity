@@ -53,7 +53,7 @@
 *Referensi Wajib:* `docs/specs/01-tpc268-data-and-schema.md`, `docs/specs/03-benchmark-and-error-analysis.md`
 
 - [x] Implementasikan `scripts/run_benchmark.py` untuk evaluasi 3-shot otomatis dengan `seed = 42`.
-- [x] Siapkan manifest subset terfokus (`data/subset_manifest.json` berisi 27 gambar nyata dari 3 spesies / 2 organ buah & bunga TPC-268 — dieksekusi lokal pada GPU RTX 4060).
+- [x] Siapkan manifest subset terfokus (`data/subset_manifest.json` berisi 100 gambar nyata dari 17 spesies / 4 organ: `fruit`, `flower`, `seed`, `stoma` TPC-268 — dieksekusi lokal pada GPU RTX 4060).
 - [x] Jalankan evaluasi batch secara lokal di GPU NVIDIA RTX 4060 (dan kompatibel penuh untuk Google Colab Free Tier GPU T4 via `git clone`).
 - [x] Hasilkan `outputs/benchmark_results.csv` serta ekspor otomatis 5 *worst failure cases* beserta *heatmap* ke `outputs/error_analysis/`.
 - [x] Perbarui ringkasan metrik di UI/accordion dan lengkapi `README.md` (cara jalan, hasil benchmark, sitasi BibTeX TPC-268 & LOCA, serta pernyataan lisensi MIT vs CC BY-NC 4.0).
